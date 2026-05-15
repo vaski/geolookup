@@ -32,7 +32,7 @@ services:
       DB_PASSWORD: postgres
       RAILS_ENV: development
       PORT: ${PORT:-3000}
-      IPSTACK_API_KEY: ${IPSTACK_API_KEY}
+      IPSTACK_API_KEY: ${IPSTACK_API_KEY:-}
     depends_on:
       db:
         condition: service_healthy

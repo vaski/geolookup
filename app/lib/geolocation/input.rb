@@ -3,14 +3,15 @@ module Geolocation
     KINDS = %i[ipv4 ipv6 url].freeze
 
     attr_reader :kind, :value, :host
-    attr_accessor :ip, :error
+    attr_accessor :ip, :error, :geo_data
 
-    def initialize(kind: nil, value: nil, host: nil, ip: nil, error: nil)
+    def initialize(kind: nil, value: nil, host: nil, ip: nil, error: nil, geo_data: nil)
       @kind = kind
       @value = value
       @host = host
       @ip = ip
       @error = error
+      @geo_data = geo_data
     end
 
     def valid?
@@ -38,7 +39,7 @@ module Geolocation
     end
 
     def to_h
-      { kind:, value:, host:, ip:, error: }
+      { kind:, value:, host:, ip:, error:, geo_data: }
     end
 
     def ==(other)

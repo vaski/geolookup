@@ -1,4 +1,4 @@
-Rails.application.config.after_initialize do
+Rails.application.config.to_prepare do
   if Rails.env.test?
     api_key = ENV.fetch("IPSTACK_API_KEY", "test-dummy-key")
   else

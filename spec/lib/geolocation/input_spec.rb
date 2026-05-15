@@ -10,6 +10,7 @@ RSpec.describe Geolocation::Input do
       expect(input.host).to be_nil
       expect(input.ip).to be_nil
       expect(input.error).to be_nil
+      expect(input.geo_data).to be_nil
     end
 
     it "accepts all five keyword args" do
@@ -43,6 +44,19 @@ RSpec.describe Geolocation::Input do
 
       expect(input.ip).to eq("1.2.3.4")
       expect(input.error).to eq("boom")
+    end
+
+    it "exposes a setter for geo_data" do
+      input = described_class.new
+      geo = Geolocation::GeoData.new(
+        ip: "1.2.3.4", country_code: nil, country_name: nil, region_code: nil,
+        region_name: nil, city: nil, zip: nil, latitude: nil, longitude: nil,
+        time_zone: nil, continent_code: nil
+      )
+
+      input.geo_data = geo
+
+      expect(input.geo_data).to eq(geo)
     end
   end
 
@@ -114,10 +128,13 @@ RSpec.describe Geolocation::Input do
   end
 
   describe "#to_h" do
-    it "returns all five keys" do
+    it "returns every field" do
       input = described_class.new(kind: :ipv4, value: "v", host: "h", ip: "i", error: "e")
 
-      expect(input.to_h).to eq(kind: :ipv4, value: "v", host: "h", ip: "i", error: "e")
+      expect(input.to_h).to eq(
+        kind: :ipv4, value: "v", host: "h", ip: "i", error: "e",
+        geo_data: nil
+      )
     end
 
     it "reflects mutations to ip and error" do

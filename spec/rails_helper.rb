@@ -42,9 +42,7 @@ RSpec.configure do |config|
     Rails.root.join('spec/fixtures')
   ]
 
-  # No ActiveRecord models exist in the app yet — keep this `false` until the
-  # first model spec lands, then flip back to `true`.
-  config.use_transactional_fixtures = false
+  config.use_transactional_fixtures = true
 
   # You can uncomment this line to turn off ActiveRecord support entirely.
   # config.use_active_record = false

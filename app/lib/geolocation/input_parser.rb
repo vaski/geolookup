@@ -19,15 +19,15 @@ module Geolocation
     end
 
     def call
-      return Input.new(error: "can't be blank") unless @raw.is_a?(String)
+      return Input.new(error: "Can't be blank") unless @raw.is_a?(String)
 
       stripped = @raw.strip
-      return Input.new(error: "can't be blank") if stripped.empty?
-      return Input.new(error: "is too long (max #{MAX_INPUT_LENGTH} chars)") if stripped.length > MAX_INPUT_LENGTH
+      return Input.new(error: "Can't be blank") if stripped.empty?
+      return Input.new(error: "Is too long (max #{MAX_INPUT_LENGTH} chars)") if stripped.length > MAX_INPUT_LENGTH
 
       parse_ip(stripped) ||
         parse_url(stripped) ||
-        Input.new(error: "is not a valid IP or URL")
+        Input.new(error: "Is not a valid IP or URL")
     end
 
     private
@@ -45,7 +45,7 @@ module Geolocation
 
       if scheme
         unless ALLOWED_URL_SCHEMES.include?(scheme)
-          return Input.new(error: "scheme #{scheme.inspect} is not supported")
+          return Input.new(error: "Scheme #{scheme.inspect} is not supported")
         end
         normalised = string
       else

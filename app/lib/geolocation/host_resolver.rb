@@ -5,7 +5,7 @@ require "socket"
 module Geolocation
   class HostResolver
     DEFAULT_TIMEOUT_SECONDS = 2
-    RESOLUTION_ERROR = "could not resolve host"
+    RESOLUTION_ERROR = "Could not resolve host"
     TIMEOUT_ERROR = "DNS lookup timed out"
 
     def self.call(input, **opts)
