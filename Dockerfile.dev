@@ -5,7 +5,8 @@ RUN apk add --no-cache \
     tzdata \
     yaml-dev \
     postgresql-dev \
-    postgresql-client
+    postgresql-client \
+    git
 
 WORKDIR /app
 

@@ -4,6 +4,13 @@ set -e
 echo "→ Ensuring gems are installed..."
 bundle check >/dev/null 2>&1 || bundle install
 
+# Static analysis tools do not load Rails and do not need the database.
+case "$1" in
+  bin/rubocop|bin/brakeman|bin/bundler-audit)
+    exec "$@"
+    ;;
+esac
+
 echo "→ Waiting for PostgreSQL at $DB_HOST:5432..."
 until pg_isready -h "$DB_HOST" -U "$DB_USER" -q; do
   sleep 1
