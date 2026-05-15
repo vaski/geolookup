@@ -47,10 +47,22 @@ RSpec.describe "Api::V1::Locations", type: :request do
     JSON.parse(response.body, symbolize_names: true)
   end
 
-  def post_locations(query:)
+  def post_locations(query:, extra_headers: {})
     post "/api/v1/locations",
          params: { data: { type: "locations", attributes: { query: query } } }.to_json,
-         headers: { "Content-Type" => JSONAPI_MEDIA_TYPE }
+         headers: { "Content-Type" => JSONAPI_MEDIA_TYPE }.merge(extra_headers)
+  end
+
+  def with_access_key(value)
+    prior = ENV["ACCESS_KEY"]
+    ENV["ACCESS_KEY"] = value
+    yield
+  ensure
+    ENV["ACCESS_KEY"] = prior
+  end
+
+  def bearer_headers(token)
+    { "Authorization" => "Bearer #{token}" }
   end
 
   shared_examples "a JSON:API success response" do
@@ -456,6 +468,112 @@ RSpec.describe "Api::V1::Locations", type: :request do
 
         delete "/api/v1/locations/1.1.1.1"
         expect(response).to have_http_status(:not_found)
+      end
+    end
+  end
+
+  # ----- ACCESS_KEY gate -----
+  describe "ACCESS_KEY gate" do
+    context "when ACCESS_KEY is unset" do
+      it "lets requests through without an Authorization header" do
+        with_access_key(nil) do
+          Location.create!(ip: "8.8.8.8")
+          get "/api/v1/locations/8.8.8.8"
+          expect(response).to have_http_status(:ok)
+        end
+      end
+    end
+
+    context "when ACCESS_KEY is an empty string" do
+      it "is treated as unset" do
+        with_access_key("") do
+          Location.create!(ip: "8.8.8.8")
+          get "/api/v1/locations/8.8.8.8"
+          expect(response).to have_http_status(:ok)
+        end
+      end
+    end
+
+    context "when ACCESS_KEY is set" do
+      around { |ex| with_access_key("letmein") { ex.run } }
+
+      context "GET without Authorization header" do
+        before { get "/api/v1/locations/8.8.8.8" }
+
+        it "returns 404 with an empty body" do
+          expect(response).to have_http_status(:not_found)
+          expect(response.body).to be_empty
+        end
+      end
+
+      context "GET with wrong bearer token" do
+        before { get "/api/v1/locations/8.8.8.8", headers: bearer_headers("wrong") }
+
+        it "returns 404 with an empty body" do
+          expect(response).to have_http_status(:not_found)
+          expect(response.body).to be_empty
+        end
+      end
+
+      context "GET with a non-Bearer scheme" do
+        before { get "/api/v1/locations/8.8.8.8", headers: { "Authorization" => "Basic bGV0bWVpbg==" } }
+
+        it "returns 404 with an empty body" do
+          expect(response).to have_http_status(:not_found)
+          expect(response.body).to be_empty
+        end
+      end
+
+      context "GET with the correct bearer token" do
+        before do
+          Location.create!(ip: "8.8.8.8")
+          get "/api/v1/locations/8.8.8.8", headers: bearer_headers("letmein")
+        end
+
+        it "returns 200" do
+          expect(response).to have_http_status(:ok)
+        end
+      end
+
+      context "POST without Authorization header" do
+        before { post_locations(query: "8.8.8.8") }
+
+        it "returns 404 with an empty body" do
+          expect(response).to have_http_status(:not_found)
+          expect(response.body).to be_empty
+        end
+      end
+
+      context "POST with the correct bearer token" do
+        it "returns 201" do
+          with_provider(FakeProvider.new(geo_data: google_geo)) do
+            post_locations(query: "8.8.8.8", extra_headers: bearer_headers("letmein"))
+            expect(response).to have_http_status(:created)
+          end
+        end
+      end
+
+      context "DELETE without Authorization header" do
+        before do
+          Location.create!(ip: "8.8.8.8")
+          delete "/api/v1/locations/8.8.8.8"
+        end
+
+        it "returns 404 with an empty body" do
+          expect(response).to have_http_status(:not_found)
+          expect(response.body).to be_empty
+        end
+      end
+
+      context "DELETE with the correct bearer token" do
+        before do
+          Location.create!(ip: "8.8.8.8")
+          delete "/api/v1/locations/8.8.8.8", headers: bearer_headers("letmein")
+        end
+
+        it "returns 204" do
+          expect(response).to have_http_status(:no_content)
+        end
       end
     end
   end
